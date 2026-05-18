@@ -21,7 +21,7 @@ The app provides visual, audio, and haptic alerts to warn the driver.
 
 ---
 
-## 🧠 How It Works (For Freshers)
+## 🧠 How It Works
 
 ### 1. The Detection Pipeline
 1. **Camera Stream**: CameraX captures the live camera feed and provides frames to an `ImageAnalysis` analyzer.
