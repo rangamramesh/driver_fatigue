@@ -12,7 +12,7 @@ data class FatigueState(
     val rightEar: Double = 0.0,
     val mar: Double = 0.0,
     val pitch: Float = 0f,
-    val earThreshold: Double = 0.25,
+    val earThreshold: Double = 0.17,
     val marThreshold: Double = 0.5,
     val closedFrames: Int = 0,
     val yawnFrames: Int = 0,
@@ -22,12 +22,12 @@ data class FatigueState(
 )
 
 object FatigueAnalyzer {
-    private const val WARNING_FRAMES = 24
-    private const val CRITICAL_FRAMES = 48
-    private const val YAWN_FRAMES_THRESHOLD = 30
-    private const val HEAD_DOWN_THRESHOLD = -15f // Degrees
-    private const val HEAD_DOWN_FRAMES_THRESHOLD = 20
-    private const val SMOOTHING_FACTOR = 0.3
+    private const val WARNING_FRAMES = 50
+    private const val CRITICAL_FRAMES = 90
+    private const val YAWN_FRAMES_THRESHOLD = 45
+    private const val HEAD_DOWN_THRESHOLD = 8.0f // More tilt required
+    private const val HEAD_DOWN_FRAMES_THRESHOLD = 40
+    private const val SMOOTHING_FACTOR = 0.2
 
     fun processFrame(
         leftEar: Double,
@@ -66,8 +66,8 @@ object FatigueAnalyzer {
         val isMouthOpen = smoothedMar > previousState.marThreshold
         val newYawnFrames = if (isMouthOpen) previousState.yawnFrames + 1 else 0
 
-        // Head droop
-        val isHeadDown = pitch < HEAD_DOWN_THRESHOLD
+        // Head droop logic fix: positive pitch means head is down
+        val isHeadDown = pitch > HEAD_DOWN_THRESHOLD
         val newHeadDownFrames = if (isHeadDown) previousState.headDownFrames + 1 else 0
 
         val status = when {

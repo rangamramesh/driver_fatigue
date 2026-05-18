@@ -21,9 +21,10 @@ class FatigueViewModel : ViewModel() {
 
     fun finishCalibration() {
         val state = _uiState.value
-        // Simple calibration: set threshold to 75% of current "open" eye EAR
+        // More forgiving calibration: set threshold to 55% of current "open" eye EAR
+        // This significantly helps users with naturally smaller eyes or when squinting.
         val avgEar = (state.leftEar + state.rightEar) / 2.0
-        val newThreshold = (avgEar * 0.75).coerceIn(0.15, 0.30)
+        val newThreshold = (avgEar * 0.55).coerceIn(0.14, 0.20)
         
         _uiState.value = state.copy(
             status = FatigueStatus.NORMAL,

@@ -16,9 +16,10 @@ object EarCalculator {
         val p5 = points[indices[4]].position
         val p6 = points[indices[5]].position
 
-        val vertical1 = distance(p2, p6)
-        val vertical2 = distance(p3, p5)
-        val horizontal = distance(p1, p4)
+        // Using 2D distance for EAR is more standard and stable against Z-axis noise
+        val vertical1 = distance2D(p2, p6)
+        val vertical2 = distance2D(p3, p5)
+        val horizontal = distance2D(p1, p4)
 
         return (vertical1 + vertical2) / (2.0 * horizontal)
     }
@@ -30,8 +31,8 @@ object EarCalculator {
         val leftCorner = points[78].position
         val rightCorner = points[308].position
 
-        val vertical = distance(topLip, bottomLip)
-        val horizontal = distance(leftCorner, rightCorner)
+        val vertical = distance3D(topLip, bottomLip)
+        val horizontal = distance3D(leftCorner, rightCorner)
 
         return vertical / horizontal
     }
@@ -45,15 +46,22 @@ object EarCalculator {
         val nose = points[1].position
         val chin = points[152].position
 
-        val upperDist = distance(forehead, nose)
-        val lowerDist = distance(nose, chin)
+        // We use 2D distance for pitch because the projection change is what tells us the tilt
+        val upperDist = distance2D(forehead, nose)
+        val lowerDist = distance2D(nose, chin)
 
-        // Simple ratio: as the head tilts down, the nose moves closer to the chin
-        // and further from the forehead in 2D projection.
         return ((upperDist / lowerDist) - 1.0).toFloat() * 20f
     }
 
-    private fun distance(p1: PointF3D, p2: PointF3D): Double {
+    private fun distance3D(p1: PointF3D, p2: PointF3D): Double {
+        return sqrt(
+            ((p1.x - p2.x) * (p1.x - p2.x) +
+             (p1.y - p2.y) * (p1.y - p2.y) +
+             (p1.z - p2.z) * (p1.z - p2.z)).toDouble()
+        )
+    }
+
+    private fun distance2D(p1: PointF3D, p2: PointF3D): Double {
         return sqrt(((p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y)).toDouble())
     }
 }
