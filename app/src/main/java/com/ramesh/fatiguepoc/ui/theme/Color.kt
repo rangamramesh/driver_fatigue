@@ -1,4 +1,4 @@
-package com.auto.driverfatigue.ui.theme
+package com.ramesh.fatiguepoc.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

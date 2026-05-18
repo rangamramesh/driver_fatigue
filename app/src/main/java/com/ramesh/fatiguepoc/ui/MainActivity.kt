@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ramesh.fatiguepoc.camera.FatigueDetectionAnalyzer
 import com.ramesh.fatiguepoc.ml.FatigueStatus
 import java.util.concurrent.Executors
