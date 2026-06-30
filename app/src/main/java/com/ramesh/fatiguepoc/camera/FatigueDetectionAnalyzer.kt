@@ -31,6 +31,8 @@ class FatigueDetectionAnalyzer(
     override fun analyze(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image
         if (mediaImage != null) {
+            // Support for Monochrome/IR: 
+            // InputImage.fromMediaImage handles YUV_420_888 which is standard for IR cameras on Android.
             val rotationDegrees = imageProxy.imageInfo.rotationDegrees
             val image = InputImage.fromMediaImage(mediaImage, rotationDegrees)
             val startTime = System.currentTimeMillis()
@@ -45,25 +47,30 @@ class FatigueDetectionAnalyzer(
                         val rightEar = EarCalculator.calculateEar(allPoints, rightEyeIndices)
                         val mar = EarCalculator.calculateMar(allPoints)
                         val pitch = EarCalculator.estimatePitch(allPoints)
+                        val yaw = EarCalculator.estimateYaw(allPoints)
+                        val gaze = EarCalculator.calculateGazeOffset(allPoints)
                         val latency = System.currentTimeMillis() - startTime
 
-                        // Adjust points for mirroring and rotation if necessary
-                        // For simplicity, we just pass the raw points for now, 
-                        // but we need to know the image size to scale them to the UI
                         val points = allPoints.map { PointF(it.position.x, it.position.y) }
 
                         currentState = FatigueAnalyzer.processFrame(
+                            true,
                             leftEar,
                             rightEar,
                             mar,
                             pitch,
+                            yaw,
+                            gaze,
                             currentState,
                             latency,
                             points
                         )
                         onStateUpdated(currentState)
                     } else {
-                        currentState = currentState.copy(closedFrames = 0, facePoints = emptyList())
+                        currentState = FatigueAnalyzer.processFrame(
+                            false, 0.0, 0.0, 0.0, 0f, 0f, 0.0,
+                            currentState, 0, emptyList()
+                        )
                         onStateUpdated(currentState)
                     }
                 }

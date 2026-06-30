@@ -46,11 +46,43 @@ object EarCalculator {
         val nose = points[1].position
         val chin = points[152].position
 
-        // We use 2D distance for pitch because the projection change is what tells us the tilt
         val upperDist = distance2D(forehead, nose)
         val lowerDist = distance2D(nose, chin)
 
         return ((upperDist / lowerDist) - 1.0).toFloat() * 20f
+    }
+
+    fun estimateYaw(points: List<FaceMeshPoint>): Float {
+        val nose = points[1].position
+        val leftEye = points[33].position
+        val rightEye = points[263].position
+        
+        val leftDist = distance2D(nose, leftEye)
+        val rightDist = distance2D(nose, rightEye)
+        
+        return ((leftDist / rightDist) - 1.0).toFloat() * 10f
+    }
+
+    /**
+     * Calculates Gaze Offset. 
+     * Returns a value indicating how far the pupil is from the center of the eye.
+     * Higher value = looking away.
+     */
+    fun calculateGazeOffset(points: List<FaceMeshPoint>): Double {
+        // ML Kit Iris points (468-472: Left, 473-477: Right)
+        if (points.size < 478) return 0.0
+
+        val leftIris = points[468].position
+        val rightIris = points[473].position
+
+        // Center of eyes (using simple average of horizontal corners)
+        val leftEyeCenter = (points[33].position.x + points[133].position.x) / 2.0
+        val rightEyeCenter = (points[362].position.x + points[263].position.x) / 2.0
+
+        val leftOffset = kotlin.math.abs(leftIris.x - leftEyeCenter)
+        val rightOffset = kotlin.math.abs(rightIris.x - rightEyeCenter)
+
+        return (leftOffset + rightOffset) / 2.0
     }
 
     private fun distance3D(p1: PointF3D, p2: PointF3D): Double {
